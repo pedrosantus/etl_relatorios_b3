@@ -1,20 +1,20 @@
 from playwright.async_api import Page
 
 from extract.scrapper import api_tracker
-
-def page_runner(page:Page):
-    page.goto("https://www.b3.com.br/pt_br/produtos-e-servicos/negociacao/renda-variavel/acoes/consultas/informacoes-por-periodo/relatorios-estruturados/")
-    page.locator("#bvmf_iframe").content_frame.get_by_role("combobox", name="Categoria do documento").click()
-    page.get_by_role("button", name="ACEITAR TODOS OS COOKIES").click()
-    page.locator("#bvmf_iframe").content_frame.get_by_role("option", name="DFP-Demonstrações Financeiras").click()
-    page.on('response', api_tracker)
-    page.locator("#bvmf_iframe").content_frame.locator("#endDate").click()
-    page.locator("#bvmf_iframe").content_frame.locator("#initialDate").click()
-    page.locator("#bvmf_iframe").content_frame.get_by_role("row", name="2025 - FRE-Formulário de").get_by_label("Download").click()
-    page.locator("#bvmf_iframe").content_frame.locator("b3-button").filter(has_text="Buscar").click()
-    page.locator("#bvmf_iframe").content_frame.locator("#endDate").click()
-    page.locator("#bvmf_iframe").content_frame.get_by_role("textbox", name="Digite uma data no formato DD", description=" O período deve ser menor ou igual a 30 dias.").click()
-    page.locator("#bvmf_iframe").content_frame.locator("b3-button").filter(has_text="Buscar").click()
-    page.locator("#bvmf_iframe").content_frame.locator("#initialDate").click()
-    page.locator("#bvmf_iframe").content_frame.get_by_label("segunda-feira, 28 de setembro de").click()
-    page.locator("#bvmf_iframe").content_frame.get_by_role("button", name="Buscar").click()
+def run_scrapper(page: Page):
+    
+    page.goto("https://dados.cvm.gov.br/dataset/cia_aberta-doc-dfp")
+    page.get_by_role("link", name=" Explorar").nth(1).click()
+    with page.expect_download() as download_info:
+        with page.expect_popup() as page1_info:
+            page.get_by_role("link", name=" Ir para recurso").click()
+        page1 = page1_info.value
+    download = download_info.value
+    page1.close()
+    page.get_by_role("link", name=" Explorar").nth(2).click()
+    with page.expect_download() as download1_info:
+        with page.expect_popup() as page2_info:
+            page.get_by_role("link", name=" Ir para recurso").click()
+        page2 = page2_info.value
+    download1 = download1_info.value
+    page2.close()
