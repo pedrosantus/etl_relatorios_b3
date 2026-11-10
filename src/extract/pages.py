@@ -22,25 +22,26 @@ def run_scrapper(page: Page):
     
 async def abrir_pagina(page: Page):
     await page.goto(url_cvm)
-
+    
+async def visualizar_recursos(page: Page):
+    page.get_by_text("Dicionário de DadosZIP").click()
+    
 
 async def acessar_relatorio(page: Page):
     itens = page.locator("ul.nav-simple li.nav-item").filter(has_not_text="Dicionário de Dados")
     total = await itens.count()
     hrefs = [
         el.get_attribute("href") 
-        for el in itens.all() 
+        for el in  await itens.all() 
         if el.get_attribute("href") != "#"
     ]
 
     for href in hrefs:
         url_completa = f"https://dados.cvm.gov.br{href}" 
-        page.goto(url_completa)
+        await page.goto(url_completa)
         await baixar_recursos(page)
 
-async def visualizar_recursos(page: Page):
-    page.get_by_text("Dicionário de DadosZIP").click()
-    
+
 async def baixar_recursos(page: Page):
     with page.expect_download() as download_info:
         page.get_by_role("link", name=" Ir para recurso").click()

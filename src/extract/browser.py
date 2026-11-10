@@ -1,11 +1,12 @@
 from playwright.async_api import async_playwright
+from contextlib import asynccontextmanager
 
-def browser_session():
-    print('ligando o playwright')
-    with async_playwright as pw:
-        browser = pw.chromium.launch()
-        page = browser.new_page(headless =True)
+@asynccontextmanager
+async def browser_session():
+    async with async_playwright() as pw:
+        browser = await pw.chromium.launch()
+        page = await browser.new_page()
         try:
             yield page
         finally:
-            browser.close()
+            await browser.close()
