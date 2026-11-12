@@ -1,0 +1,80 @@
+Screen {
+    background: ansi_default;
+    color: ansi_default;
+}
+
+#topo {
+    height: 1;
+    background: ansi_white;
+    color: ansi_black;
+}
+#topo-titulo { width: 1fr; text-style: bold; }
+#topo-direita { width: auto; }
+
+DownloadView {
+    height: 1fr;
+    padding: 1 1 0 1;
+}
+
+.linha { height: 1; }
+.campo {
+    width: 11;
+    color: ansi_cyan;
+    text-style: bold;
+}
+
+#input-destino {
+    width: 1fr;
+    height: 1;
+    border: none;
+    padding: 0;
+    background: ansi_default;
+    color: ansi_default;
+    text-style: underline;
+}
+#input-destino:focus {
+    background: ansi_blue;
+    color: ansi_bright_white;
+}
+#input-destino:disabled { color: ansi_bright_black; }
+
+#cabecalho-log {
+    height: 1;
+    margin-top: 1;
+    background: ansi_green;
+    color: ansi_black;
+    text-style: bold;
+}
+
+#log {
+    height: 1fr;
+    border: none;
+    padding: 0;
+    background: ansi_default;
+    scrollbar-size-vertical: 1;
+    scrollbar-background: ansi_default;
+    scrollbar-color: ansi_bright_black;
+}
+
+#valor-headless {
+    width: auto;
+}
+#valor-headless:hover {
+    color: ansi_bright_white;
+    text-style: underline;
+}
+
+#rodape {
+    height: 1;
+    background: ansi_default;
+    color: ansi_default;
+}
+
+.item-rodape {
+    width: auto;
+    margin-right: 3;
+}
+.item-rodape:hover {
+    color: ansi_bright_white;
+    text-style: underline;
+}
