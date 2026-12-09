@@ -8,6 +8,7 @@ authors = [
 ]
 requires-python = ">=3.14"
 dependencies = [
+    "pandas>=3.1.1",
     "playwright>=1.64.1",
     "textual>=0.80.0",
 ]
@@ -18,3 +19,11 @@ etl-relatorios-b3 = "etl_relatorios_b3:main"
 [build-system]
 requires = ["uv_build>=0.12.24,<0.13.0"]
 build-backend = "uv_build"
+
+[dependency-groups]
+ml = [
+    "ipykernel>=7.4.0",
+    "matplotlib>=3.11.2",
+    "notebook>=7.6.6",
+    "scikit-learn>=1.9.1",
+]

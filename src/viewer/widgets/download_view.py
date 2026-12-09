@@ -1,5 +1,6 @@
 from datetime import datetime
 from pathlib import Path
+import threading
 
 from rich.text import Text
 from textual import events, on, work
@@ -10,7 +11,7 @@ from textual.worker import Worker, WorkerState
 
 from extract.pages import DATA_DIR_PADRAO, url_cvm
 from extract.reporter import ExtractionReporter
-from pipeline.runner import extrair_relatorios
+from pipeline.runner import executar_pipeline
 from viewer.messages import COR_STATUS, EM_EXECUCAO, ROTULO_STATUS, Status
 
 CORES_NIVEL = {
@@ -90,8 +91,8 @@ class DownloadView(Vertical):
         self.definir_status(Status.CONECTANDO)
 
         reporter = ExtractionReporter(
-            on_log=self.escrever_log,
-            on_progress=self.atualizar_progresso,
+            on_log=self._notificar_log,
+            on_progress=self._notificar_progresso,
         )
         self.worker_extracao = self.executar_extracao(destino, self.headless, reporter)
 
@@ -103,7 +104,7 @@ class DownloadView(Vertical):
     async def executar_extracao(
         self, destino: Path, headless: bool, reporter: ExtractionReporter
     ) -> None:
-        await extrair_relatorios(headless=headless, destino=destino, reporter=reporter)
+        await executar_pipeline(headless=headless, diretorio_raw=destino, reporter=reporter)
 
     @on(Worker.StateChanged)
     def ao_mudar_estado_do_worker(self, event: Worker.StateChanged) -> None:
@@ -111,7 +112,7 @@ class DownloadView(Vertical):
             return
 
         if event.state == WorkerState.SUCCESS:
-            self.escrever_log("SUCESSO", "Extração concluída.")
+            self.escrever_log("SUCESSO", "Pipeline concluída.")
             self.definir_status(Status.CONCLUIDO)
         elif event.state == WorkerState.ERROR:
             erro = event.worker.error
@@ -120,6 +121,26 @@ class DownloadView(Vertical):
         elif event.state == WorkerState.CANCELLED:
             self.escrever_log("AVISO", "Extração cancelada pelo usuário.")
             self.definir_status(Status.OCIOSO)
+
+    def _notificar_log(self, nivel: str, texto: str) -> None:
+        thread_principal = getattr(self.app, "_thread_id", None)
+        if thread_principal is not None and threading.get_ident() != thread_principal:
+            try:
+                self.app.call_from_thread(self.escrever_log, nivel, texto)
+            except RuntimeError:
+                pass
+        else:
+            self.escrever_log(nivel, texto)
+
+    def _notificar_progresso(self, atual: int, total: int, arquivo: str) -> None:
+        thread_principal = getattr(self.app, "_thread_id", None)
+        if thread_principal is not None and threading.get_ident() != thread_principal:
+            try:
+                self.app.call_from_thread(self.atualizar_progresso, atual, total, arquivo)
+            except RuntimeError:
+                pass
+        else:
+            self.atualizar_progresso(atual, total, arquivo)
 
     def escrever_log(self, nivel: str, texto: str) -> None:
         linha = Text()
