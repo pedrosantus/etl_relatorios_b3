@@ -41,7 +41,22 @@ def extrair_zip(
         reporter.log("INFO", f"Descompactando {caminho_zip.name} -> {destino.name}/")
 
     with zipfile.ZipFile(caminho_zip, "r") as z:
-        z.extractall(destino)
+        for info in z.infolist():
+            if info.is_dir():
+                continue
+
+            caminho_arquivo = destino / info.filename
+            caminho_arquivo.parent.mkdir(parents=True, exist_ok=True)
+
+            if caminho_arquivo.suffix.lower() == ".csv":
+                conteudo_bytes = z.read(info)
+                try:
+                    texto = conteudo_bytes.decode("utf-8")
+                except UnicodeDecodeError:
+                    texto = conteudo_bytes.decode("latin1")
+                caminho_arquivo.write_text(texto, encoding="utf-8")
+            else:
+                z.extract(info, destino)
 
     return destino
 
@@ -101,7 +116,7 @@ def processar_csv(
     padrao_conta: str = PADRAO_CONTA_PADRAO,
     empresa: Optional[str] = None,
     sep: str = ";",
-    encoding: str = "latin1",
+    encoding: str = "utf-8",
 ) -> Optional[pd.DataFrame]:
     """
     Processa um único arquivo CSV:
@@ -121,7 +136,7 @@ def processar_csv(
         )
     except UnicodeDecodeError:
         df = pd.read_csv(
-            caminho, sep=sep, encoding="utf-8", dtype=dtype_contas, low_memory=False
+            caminho, sep=sep, encoding="latin1", dtype=dtype_contas, low_memory=False
         )
     except Exception as e:
         print(f"Aviso: Erro ao ler '{caminho.name}': {e}")
@@ -165,7 +180,7 @@ def processar_pasta_csvs(
     empresa: Optional[str] = None,
     recursivo: bool = True,
     sep: str = ";",
-    encoding: str = "latin1",
+    encoding: str = "utf-8",
     reporter: Optional[ExtractionReporter] = None,
 ) -> List[pd.DataFrame]:
     """
